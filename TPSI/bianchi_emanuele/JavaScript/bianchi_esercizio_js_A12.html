@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A12: Contatore di Occorrenze delle Parole</title>
+    <style>
+        /* Stile di base della pagina */
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f4f7f6;
+            color: #333;
+        }
+        .container {
+            max-width: 500px;
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin: 0 auto;
+        }
+        h2 {
+            margin-top: 0;
+            color: #2c3e50;
+        }
+        /* Stile per il campo di input e il pulsante */
+        input[type="text"] {
+            padding: 10px;
+            width: 70%;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        button {
+            padding: 10px 15px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        /* Stile per l'area del risultato */
+        #result {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #eef2f3;
+            border-left: 5px solid #3498db;
+            border-radius: 4px;
+            min-height: 20px;
+        }
+        .word-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+            border-bottom: 1px solid #ddd;
+        }
+        .word-item:last-child {
+            border-bottom: none;
+        }
+        .count {
+            background-color: #3498db;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Contatore di Parole</h2>
+    
+    <!-- Struttura HTML richiesta -->
+    <div style="display: flex; gap: 10px;">
+        <input type="text" id="phraseInput" placeholder="Inserisci una frase qui...">
+        <button id="countButton">Conta</button>
+    </div>
+    
+    <div id="result">Il risultato apparirà qui...</div>
+</div>
+
+<script>
+    // Inizializzazione degli elementi del DOM
+    const phraseInput = document.getElementById('phraseInput');
+    const countButton = document.getElementById('countButton');
+    const resultDiv = document.getElementById('result');
+
+    // Registrazione dell'evento sul pulsante
+    countButton.addEventListener('click', contataParole);
+
+    // Supporto per l'invio tramite tasto "Invio"
+    phraseInput.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            contataParole();
+        }
+    });
+
+    function contataParole() {
+        // Recupera il testo, rimuove spazi extra all'inizio/fine e lo converte in minuscolo
+        const testo = phraseInput.value.trim().toLowerCase();
+
+        // Controllo se il campo è vuoto
+        if (testo === "") {
+            resultDiv.innerHTML = "<em>Inserisci una frase valida.</em>";
+            return;
+        }
+
+        // String.split(): divide la frase in un array usando gli spazi (anche multipli) come separatore
+        const parole = testo.split(/\s+/);
+
+        // Creazione di una nuova Map per memorizzare le occorrenze
+        const mappaOccorrenze = new Map();
+
+        // Ciclo su ogni parola dell'array
+        parole.forEach(parola => {
+            // Rimuove la punteggiatura base alla fine o all'inizio della parola
+            const parolaPulita = parola.replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g, "");
+            
+            if (parolaPulita !== "") {
+                // Map.has(): controlla se la parola esiste già nella mappa
+                if (mappaOccorrenze.has(parolaPulita)) {
+                    // Map.get(): recupera il valore corrente e lo incrementa
+                    const conteggioCorrente = mappaOccorrenze.get(parolaPulita);
+                    // Map.set(): aggiorna il valore nella mappa
+                    mappaOccorrenze.set(parolaPulita, conteggioCorrente + 1);
+                } else {
+                    // Map.set(): inserisce la parola per la prima volta con valore 1
+                    mappaOccorrenze.set(parolaPulita, 1);
+                }
+            }
+        });
+
+        // Svuota il contenitore dei risultati prima di stampare
+        resultDiv.innerHTML = "";
+
+        // Uso di forEach() sulla Map per generare i componenti HTML del risultato
+        mappaOccorrenze.forEach((valore, chiave) => {
+            const riga = document.createElement('div');
+            riga.className = 'word-item';
+            riga.innerHTML = `<span><strong>${chiave}</strong></span> <span class="count">${valore}</span>`;
+            resultDiv.appendChild(riga);
+        });
+
+        // Se la stringa conteneva solo punteggiatura
+        if (resultDiv.children.length === 0) {
+            resultDiv.innerHTML = "<em>Nessuna parola valida trovata.</em>";
+        }
+    }
+</script>
+
+</body>
+</html>
