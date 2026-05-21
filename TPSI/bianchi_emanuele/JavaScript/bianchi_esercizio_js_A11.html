@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lista di Parole con Ordinamento e Filtraggio</title>
+    <style>
+        /* Stile di base della pagina */
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f9f9f9;
+            color: #333;
+        }
+        .container {
+            max-width: 400px;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        /* Stile per input e pulsante */
+        input[type="text"] {
+            padding: 8px;
+            width: 60%;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            margin-right: 5px;
+        }
+        button {
+            padding: 8px 12px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #218838;
+        }
+        /* Stile per la lista di parole */
+        ul {
+            list-style-type: none;
+            padding: 0;
+            margin-top: 15px;
+        }
+        li {
+            padding: 8px;
+            background-color: #e9ecef;
+            margin-bottom: 5px;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>La mia Lista di Parole</h2>
+    
+    <!-- Struttura HTML richiesta -->
+    <input type="text" id="wordInput" placeholder="Scrivi una parola...">
+    <button id="addButton">Aggiungi</button>
+    
+    <ul id="wordList"></ul>
+</div>
+
+<script>
+    // Inizializzazione degli elementi del DOM
+    const wordInput = document.getElementById('wordInput');
+    const addButton = document.getElementById('addButton');
+    const wordList = document.getElementById('wordList');
+
+    // Utilizzo di un Set per evitare duplicati
+    const paroleSet = new Set();
+
+    // Funzione principale per aggiornare l'interfaccia utente
+    function aggiornaLista() {
+        // Svuota la lista visualizzata per evitare ripetizioni visive
+        wordList.innerHTML = '';
+
+        // Trasformazione del Set in Array e ordinamento alfabetico con Array.sort()
+        const paroleOrdinate = Array.from(paroleSet).sort();
+
+        // Ciclo sugli elementi ordinati usando Array.forEach()
+        paroleOrdinate.forEach(parola => {
+            const li = document.createElement('li');
+            li.textContent = parola;
+            wordList.appendChild(li);
+        });
+    }
+
+    // Funzione per gestire l'aggiunta di una parola
+    function gestisciAggiunta() {
+        const parola = wordInput.value.trim();
+
+        // Controllo che il campo non sia vuoto
+        if (parola !== '') {
+            // Metodo Set.add() per inserire solo elementi unici
+            paroleSet.add(parola);
+            
+            // Pulisce il campo di testo e rimette il focus
+            wordInput.value = '';
+            wordInput.focus();
+
+            // Aggiorna e ordina la lista a schermo
+            aggiornaLista();
+        }
+    }
+
+    // Registrazione degli eventi con addEventListener()
+    addButton.addEventListener('click', gestisciAggiunta);
+
+    // Permette l'inserimento premendo anche il tasto "Invio"
+    wordInput.addEventListener('keypress', function(event) {
+        if (event.key === 'Enter') {
+            gestisciAggiunta();
+        }
+    });
+</script>
+
+</body>
+</html>

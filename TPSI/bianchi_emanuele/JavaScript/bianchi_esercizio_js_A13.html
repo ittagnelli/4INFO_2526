@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <title>A13: Esercizio con Errori</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .container { max-width: 500px; margin: 0 auto; }
+        .filter-section { display: flex; gap: 10px; margin-bottom: 20px; }
+        input, button { padding: 10px; }
+        ul { list-style: none; padding: 0; }
+        li { padding: 10px; background: #eee; margin-bottom: 5px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Filtro Prodotti (Versione con Errori)</h2>
+    
+    <div class="filter-section">
+        <input type="text" id="categoryInput" placeholder="Inserisci categoria...">
+        <button id="filterButton">Filtra</button>
+    </div>
+    
+    <ul id="itemList"></ul>
+</div>
+
+<script>
+    const prodotti = [
+        { nome: "Smartphone", categoria: "Elettronica" },
+        { nome: "Romanzo Fantasy", categoria: "Libri" },
+        { nome: "Laptop", categoria: "Elettronica" }
+    ];
+
+    const categoryInput = document.getElementById('categoryInput');
+    const filterButton = document.getElementById('filterButton');
+    const itemList = document.getElementById('itemList');
+
+    const categorieSet = new Set();
+    const mappaCategorie = new Map();
+
+    // ERRORI IN QUESTA SEZIONE
+    prodotti.forEach(prodotto => {
+        // Errore 1: Uso errato di un metodo del Set
+        categorieSet.push(prodotto.categoria); 
+
+        const cat = prodotto.categoria.toLowerCase();
+        if (!mappaCategorie.has(cat)) {
+            mappaCategorie.set(cat, []);
+        }
+        mappaCategorie.get(cat).push(prodotto);
+    });
+
+    // Errore 2: Errore di sintassi nella firma della funzione
+    function mostraElementi(elementi daVisualizzare) {
+        itemList.innerHTML = '';
+        
+        elementi daVisualizzare.forEach(prodotto => {
+            const li = document.createElement('li');
+            li.textContent = `${prodotto.nome} - ${prodotto.categoria}`;
+            itemList.appendChild(li);
+        });
+    }
+
+    function applicaFiltro() {
+        const valoreFiltro = categoryInput.value.trim().toLowerCase();
+
+        if (valoreFiltro === "") {
+            mostraElementi(prodotti);
+            return;
+        }
+
+        // Errore 3: Uso errato del metodo di filtraggio degli array
+        const prodottiFiltrati = prodotti.forEach(prodotto => 
+            prodotto.categoria.toLowerCase() === valoreFiltro
+        );
+
+        mostraElementi(prodottiFiltrati);
+    }
+
+    filterButton.addEventListener('click', applicaFiltro);
+    mostraElementi(prodotti);
+</script>
+
+</body>
+</html>

@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A14: Tabella Dinamica Nomi e Cognomi</title>
+    <style>
+        /* Stile di base della pagina */
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f4f6f9;
+            color: #333;
+        }
+        .container {
+            max-width: 600px;
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+            margin: 0 auto;
+        }
+        h2 {
+            margin-top: 0;
+            color: #2c3e50;
+            text-align: center;
+        }
+        /* Stile per i campi di input e il pulsante */
+        .form-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        input[type="text"] {
+            padding: 10px;
+            flex: 1;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        button {
+            padding: 10px 20px;
+            background-color: #9b59b6;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        button:hover {
+            background-color: #8e44ad;
+        }
+        /* Stile per la tabella */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background-color: #f8f9fa;
+            color: #2c3e50;
+            font-weight: bold;
+        }
+        tr:hover {
+            background-color: #f1f2f6;
+        }
+        .empty-row {
+            text-align: center;
+            color: #7f8c8d;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Registro Utenti</h2>
+    
+    <!-- Struttura HTML richiesta -->
+    <div class="form-group">
+        <input type="text" id="firstNameInput" placeholder="Nome">
+        <input type="text" id="lastNameInput" placeholder="Cognome">
+        <button id="addBtn">Aggiungi</button>
+    </div>
+    
+    <table>
+        <thead>
+            <tr>
+                <th>Nome</th>
+                <th>Cognome</th>
+            </tr>
+        </thead>
+        <tbody id="userTableBody">
+            <tr id="emptyMessage">
+                <td colspan="2" class="empty-row">Nessun dato inserito nella tabella</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<script>
+    // Inizializzazione degli elementi del DOM
+    const firstNameInput = document.getElementById('firstNameInput');
+    const lastNameInput = document.getElementById('lastNameInput');
+    const addBtn = document.getElementById('addBtn');
+    const userTableBody = document.getElementById('userTableBody');
+    const emptyMessage = document.getElementById('emptyMessage');
+
+    // Array per memorizzare l'elenco dei dati inseriti
+    const listaUtenti = [];
+
+    // Funzione per capitalizzare la prima lettera di una stringa
+    function capitalizzaParola(testo) {
+        if (!testo) return "";
+        // Rimuove spazi extra e isola la stringa
+        const pulito = testo.trim();
+        
+        // String.charAt() e String.toUpperCase() per manipolare la prima lettera
+        const primaLettera = pulito.charAt(0).toUpperCase();
+        const restoTesto = pulito.slice(1).toLowerCase();
+        
+        return primaLettera + restoTesto;
+    }
+
+    // Funzione principale per gestire l'aggiunta dell'utente
+    function aggiungiUtente() {
+        const nomeGrezzo = firstNameInput.value;
+        const cognomeGrezzo = lastNameInput.value;
+
+        // Validazione dei campi vuoti
+        if (nomeGrezzo.trim() === "" || cognomeGrezzo.trim() === "") {
+            alert("Compila sia il campo Nome che il campo Cognome.");
+            return;
+        }
+
+        // Manipolazione del testo tramite la nostra funzione dedicata
+        const nomeFormattato = capitalizzaParola(nomeGrezzo);
+        const cognomeFormattato = capitalizzaParola(cognomeGrezzo);
+
+        // Oggetto utente da salvare
+        const nuovoUtente = {
+            nome: nomeFormattato,
+            cognome: cognomeFormattato
+        };
+
+        // Array.push(): aggiunge i dati alla nostra struttura dati interna
+        listaUtenti.push(nuovoUtente);
+
+        // Rimuove il messaggio iniziale se presente
+        if (emptyMessage) {
+            emptyMessage.remove();
+        }
+
+        // document.createElement(): genera dinamicamente gli elementi HTML della riga
+        const nuovaRiga = document.createElement('tr');
+        const cellaNome = document.createElement('td');
+        const cellaCognome = document.createElement('td');
+
+        // Assegnazione dei testi alle celle
+        cellaNome.textContent = nuovoUtente.nome;
+        cellaCognome.textContent = nuovoUtente.cognome;
+
+        // Composizione e inserimento della riga nella tabella
+        nuovaRiga.appendChild(cellaNome);
+        nuovaRiga.appendChild(cellaCognome);
+        userTableBody.appendChild(nuovaRiga);
+
+        // Svuota i campi di testo e riporta il focus sul primo elemento
+        firstNameInput.value = "";
+        lastNameInput.value = "";
+        firstNameInput.focus();
+    }
+
+    // addEventListener(): intercettazione dei click e invio con il tasto Enter
+    addBtn.addEventListener('click', aggiungiUtente);
+
+    lastNameInput.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            aggiungiUtente();
+        }
+    });
+</script>
+
+</body>
+</html>

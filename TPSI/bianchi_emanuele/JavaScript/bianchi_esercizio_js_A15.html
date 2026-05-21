@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A15: Gestione Prodotti con Aggiunta e Rimozione</title>
+    <style>
+        /* Stile di base della pagina */
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f7f9fa;
+            color: #2c3e50;
+        }
+        .container {
+            max-width: 450px;
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            margin: 0 auto;
+        }
+        h2 {
+            margin-top: 0;
+            text-align: center;
+            color: #16a085;
+        }
+        /* Stile per i campi di input e i controlli principali */
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .input-row {
+            display: flex;
+            gap: 10px;
+        }
+        input[type="text"], input[type="number"] {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        #prodName { flex: 2; }
+        #prodPrice { flex: 1; }
+        
+        /* Pulsanti principali */
+        .btn-group {
+            display: flex;
+            gap: 10px;
+        }
+        button {
+            padding: 10px;
+            flex: 1;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+        #addBtn {
+            background-color: #1abc9c;
+            color: white;
+        }
+        #addBtn:hover { background-color: #16a085; }
+        #removeBtn {
+            background-color: #e74c3c;
+            color: white;
+        }
+        #removeBtn:hover { background-color: #c0392b; }
+
+        /* Stile per la lista dei prodotti */
+        ul {
+            list-style-type: none;
+            padding: 0;
+            margin: 0;
+        }
+        li {
+            padding: 12px;
+            background-color: #f8f9fa;
+            margin-bottom: 6px;
+            border-radius: 4px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 5px solid #1abc9c;
+        }
+        .price-tag {
+            font-weight: bold;
+            color: #27ae60;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Lista della Spesa</h2>
+    
+    <!-- Struttura HTML richiesta -->
+    <div class="form-group">
+        <div class="input-row">
+            <input type="text" id="prodName" placeholder="Nome prodotto">
+            <input type="number" id="prodPrice" placeholder="Prezzo (€)" step="0.01" min="0">
+        </div>
+        <div class="btn-group">
+            <button id="addBtn">Aggiungi</button>
+            <button id="removeBtn">Rimuovi per Nome</button>
+        </div>
+    </div>
+    
+    <ul id="shoppingList"></ul>
+</div>
+
+<script>
+    // Inizializzazione degli elementi del DOM
+    const prodNameInput = document.getElementById('prodName');
+    const prodPriceInput = document.getElementById('prodPrice');
+    const addBtn = document.getElementById('addBtn');
+    const removeBtn = document.getElementById('removeBtn');
+    const shoppingList = document.getElementById('shoppingList');
+
+    // Strutture dati richieste
+    const prodottiSet = new Set();
+    const dettagliMap = new Map();
+
+    // Funzione per aggiornare l'interfaccia grafica (ul)
+    function aggiornaInterfaccia() {
+        shoppingList.innerHTML = '';
+
+        // Trasformiamo il Set in Array per poter usare Array.forEach() come richiesto
+        const listaNomi = Array.from(prodottiSet);
+
+        listaNomi.forEach(nome => {
+            // Map.get(): recupera il prezzo associato al nome del prodotto
+            const prezzo = dettagliMap.get(nome);
+
+            const li = document.createElement('li');
+            li.innerHTML = `<span>${nome}</span> <span class="price-tag">€ ${prezzo.toFixed(2)}</span>`;
+            shoppingList.appendChild(li);
+        });
+    }
+
+    // Funzione per gestire l'inserimento di un prodotto
+    function aggiungiProdotto() {
+        const nome = prodNameInput.value.trim();
+        const prezzoTesto = prodPriceInput.value.trim();
+
+        if (nome === '' || prezzoTesto === '') {
+            alert('Inserisci sia il nome che il prezzo del prodotto.');
+            return;
+        }
+
+        const prezzo = parseFloat(prezzoTesto);
+        const nomeChiave = nome.toLowerCase();
+
+        // Controllo duplicati: se esiste già, avvisa l'utente
+        if (prodottiSet.has(nomeChiave)) {
+            alert('Questo prodotto è già presente nella lista!');
+            return;
+        }
+
+        // Set.add(): inserisce il nome unico nella struttura di controllo
+        prodottiSet.add(nomeChiave);
+
+        // Map.set(): memorizza la coppia chiave (nome) e valore (prezzo)
+        dettagliMap.set(nomeChiave, prezzo);
+
+        // Reset dei campi di testo
+        prodNameInput.value = '';
+        prodPriceInput.value = '';
+        prodNameInput.focus();
+
+        aggiornaInterfaccia();
+    }
+
+    // Funzione per gestire la rimozione di un prodotto
+    function rimuoviProdotto() {
+        const nome = prodNameInput.value.trim().toLowerCase();
+
+        if (nome === '') {
+            alert('Digita il nome del prodotto da rimuovere nel campo "Nome prodotto".');
+            return;
+        }
+
+        // Map.has(): controlla se il prodotto esiste prima di rimuoverlo
+        if (prodottiSet.has(nome)) {
+            // Rimozione dalle rispettive strutture dati nativie
+            prodottiSet.delete(nome);
+            dettagliMap.delete(nome);
+
+            prodNameInput.value = '';
+            aggiornaInterfaccia();
+        } else {
+            alert('Prodotto non trovato nella lista.');
+        }
+    }
+
+    // addEventListener(): registrazione degli eventi sui rispettivi pulsanti
+    addBtn.addEventListener('click', aggiungiProdotto);
+    removeBtn.addEventListener('click', rimuoviProdotto);
+</script>
+
+</body>
+</html>
